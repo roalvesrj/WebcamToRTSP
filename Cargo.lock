@@ -3912,7 +3912,7 @@ dependencies = [
 
 [[package]]
 name = "webcam2rtsp"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "arboard",
@@ -3934,7 +3934,7 @@ dependencies = [
 
 [[package]]
 name = "webcam2rtsp-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "dirs 6.0.0",
  "getrandom 0.3.4",
@@ -3947,7 +3947,7 @@ dependencies = [
 
 [[package]]
 name = "webcam2rtsp-media"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "cpal",
  "jpeg-decoder",
@@ -3962,7 +3962,7 @@ dependencies = [
 
 [[package]]
 name = "webcam2rtsp-rtsp"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.3.4",

@@ -47,14 +47,16 @@ every merge into `main`; building from source is only needed for development.
 
 ### Windows
 
-1. Download `webcam2rtsp-windows-x86_64.zip` and extract it.
-2. Run `webcam2rtsp.exe run`.
+1. Download `webcam2rtsp-windows-x86_64-setup.exe` and run the installer.
+2. Launch **WebcamToRTSP** from the Start Menu; the installer can add a
+   "Start with Windows" entry.
 
 The icon appears in the tray; the menu shows each camera URL and lets you copy
 it. `--headless` runs without the tray and `--no-dashboard` disables the local
 dashboard.
 
-To start it with Windows, create a shortcut in `shell:startup` pointing to
+The `webcam2rtsp-windows-x86_64.zip` is the portable build (no installer). For
+it, create a shortcut in `shell:startup` pointing to
 `webcam2rtsp.exe run --background`.
 
 ### Linux (Ubuntu/Debian)
@@ -232,11 +234,17 @@ the `video` and `audio` groups when needed:
 sudo usermod -aG video,audio "$USER"
 ```
 
-### Windows (.zip)
+### Windows (.zip and setup)
 
-To reproduce the release package locally, build with `cargo build --release`
-and zip `target\release\webcam2rtsp.exe` together with the documentation and
-license files.
+The pipeline publishes the portable zip and the Inno Setup installer. To
+reproduce them locally, build with `cargo build --release`, zip
+`target\release\webcam2rtsp.exe` with the documentation and license files, and
+compile the installer:
+
+```powershell
+$version = (Select-String Cargo.toml -Pattern '^version = "(.+)"' | Select-Object -First 1).Matches.Groups[1].Value
+iscc "/DAppVersion=$version" packaging\webcam2rtsp.iss
+```
 
 ## Troubleshooting
 

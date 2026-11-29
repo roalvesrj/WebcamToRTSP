@@ -49,14 +49,16 @@ desenvolvimento.
 
 ### Windows
 
-1. Baixe `webcam2rtsp-windows-x86_64.zip` e extraia.
-2. Execute `webcam2rtsp.exe run`.
+1. Baixe `webcam2rtsp-windows-x86_64-setup.exe` e execute o instalador.
+2. Abra o **WebcamToRTSP** pelo Menu Iniciar; o instalador pode adicionar a
+   opção "Iniciar com o Windows".
 
 O ícone aparece na bandeja; o menu mostra a URL de cada câmera e permite
 copiá-la. `--headless` roda sem bandeja e `--no-dashboard` desliga o painel
 local.
 
-Para iniciar com o Windows, crie um atalho em `shell:startup` apontando para
+O `webcam2rtsp-windows-x86_64.zip` é a versão portátil (sem instalador). Para
+ela, crie um atalho em `shell:startup` apontando para
 `webcam2rtsp.exe run --background`.
 
 ### Linux (Ubuntu/Debian)
@@ -230,11 +232,17 @@ Adicione seu usuário aos grupos `video` e `audio` quando necessário:
 sudo usermod -aG video,audio "$USER"
 ```
 
-### Windows (.zip)
+### Windows (.zip e setup)
 
-Para reproduzir o pacote localmente, compile com `cargo build --release` e
-compacte `target\release\webcam2rtsp.exe` junto com a documentação e as
-licenças.
+O pipeline publica o zip portátil e o instalador Inno Setup. Para reproduzi-los
+localmente, compile com `cargo build --release`, compacte
+`target\release\webcam2rtsp.exe` com a documentação e as licenças e compile o
+instalador:
+
+```powershell
+$version = (Select-String Cargo.toml -Pattern '^version = "(.+)"' | Select-Object -First 1).Matches.Groups[1].Value
+iscc "/DAppVersion=$version" packaging\webcam2rtsp.iss
+```
 
 ## Solução de problemas
 

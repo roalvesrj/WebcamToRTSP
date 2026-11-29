@@ -1,5 +1,16 @@
 # Change Log
 
+## [0.2.1] - 2026-11-29
+
+### Added
+- **Windows installer**: releases now ship `webcam2rtsp-windows-x86_64-setup.exe` (Inno Setup). It installs per user, creates Start Menu shortcuts and offers optional desktop and "Start with Windows" entries; the portable zip remains available
+- Installer UI localized in English, Brazilian Portuguese and Spanish
+
+### Changed
+- Windows installation instructions now use the setup executable, mirroring the Linux `.deb`
+
+[0.2.1]: https://github.com/roalvesrj/WebcamToRTSP/releases/tag/v0.2.1
+
 ## [0.2.0] - 2026-11-29
 
 ### Added
