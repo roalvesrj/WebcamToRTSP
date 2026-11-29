@@ -1,0 +1,23 @@
+[package]
+name = "webcam2rtsp-core"
+description = "Platform-neutral domain types, configuration and URL generation for WebcamToRTSP"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+dirs = "6"
+getrandom.workspace = true
+serde.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true
