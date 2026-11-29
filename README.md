@@ -1,43 +1,45 @@
 # WebcamToRTSP
 
-Transforme qualquer webcam USB em um feed **RTSP/RTSPS** com URL protegida por
-token, no estilo do UniFi Protect:
+**English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
+
+Turn any USB webcam into a **token-protected RTSP/RTSPS** feed, in the style of
+UniFi Protect:
 
 ```text
 rtsps://192.168.0.10:7441/hyL3UvKLhYoJeNSv?enableSrtp
 ```
 
-Não há usuário/senha: o token na URL é a credencial. O aplicativo roda em
-segundo plano (bandeja do sistema ou daemon), descobre webcams USB
-automaticamente e publica vídeo H.264 e áudio do microfone por câmera.
+There is no username or password: the token in the URL is the credential. The
+application runs in the background (system tray or daemon), discovers USB
+webcams automatically and publishes H.264 video and microphone audio for each
+camera.
 
-## Estado atual
+## Current status
 
-| Recurso | Windows | Linux |
+| Feature | Windows | Linux |
 | --- | --- | --- |
-| Captura de vídeo nativa | Media Foundation | V4L2 |
-| H.264 | OpenH264 (software, embutido) ou passthrough nativo | OpenH264 (software, embutido) ou passthrough nativo |
+| Native video capture | Media Foundation | V4L2 |
+| H.264 | OpenH264 (software, bundled) or native passthrough | OpenH264 (software, bundled) or native passthrough |
 | RTSP / RTSPS | ✅ | ✅ |
 | SRTP (SDES) | ✅ | ✅ |
-| Múltiplos clientes | ✅ | ✅ |
-| Hotplug USB | ✅ | ✅ |
-| Bandeja do sistema | ✅ | ✅ (StatusNotifierItem) |
-| Painel local | ✅ | ✅ |
-| Controles de imagem/câmera | ✅ DirectShow | ✅ V4L2 |
-| LED/torch | ⚠️ conforme o driver | ✅ quando exposto pelo driver |
-| Microfone | ✅ PCMU 8 kHz | ✅ PCMU 8 kHz |
-| Empacotamento | `.exe` | `.deb` + systemd |
+| Multiple clients | ✅ | ✅ |
+| USB hotplug | ✅ | ✅ |
+| System tray | ✅ | ✅ (StatusNotifierItem) |
+| Local dashboard | ✅ | ✅ |
+| Image/camera controls | ✅ DirectShow | ✅ V4L2 |
+| LED/torch | ⚠️ driver dependent | ✅ when exposed by the driver |
+| Microphone | ✅ PCMU 8 kHz | ✅ PCMU 8 kHz |
+| Packaging | `.exe` | `.deb` + systemd |
 
-Requisitos de mídia: **nada de FFmpeg ou GStreamer em tempo de execução**. O
-encoder H.264 é carregado estaticamente; o áudio usa G.711 µ-law (PCMU), que
-todo cliente RTSP entende.
+Media requirements: **no FFmpeg or GStreamer at runtime**. The H.264 encoder is
+statically linked; audio uses G.711 µ-law (PCMU), which every RTSP client
+understands.
 
-> O LED é controlado pelo firmware/driver da câmera. Muitas webcams o mantêm
-> aceso sempre que o sensor está ativo. O app expõe LED/torch somente quando o
-> dispositivo realmente publica esse controle (comum no V4L2; raro no
-> DirectShow do Windows).
+> The LED is controlled by the camera firmware/driver. Many webcams keep it on
+> whenever the sensor is active. The app exposes LED/torch only when the device
+> actually publishes that control (common on V4L2, rare on Windows DirectShow).
 
-## Início rápido
+## Quick start
 
 ### Windows
 
@@ -46,13 +48,13 @@ cargo build --release
 .\target\release\webcam2rtsp.exe run
 ```
 
-O ícone aparece na bandeja; o menu mostra a URL de cada câmera e permite
-copiá-la. `--headless` roda sem bandeja e `--no-dashboard` desliga o painel
-local.
+The icon appears in the tray; the menu shows each camera URL and lets you copy
+it. `--headless` runs without the tray and `--no-dashboard` disables the local
+dashboard.
 
 ### Linux (Ubuntu/Debian)
 
-Dependências de compilação:
+Build dependencies:
 
 ```bash
 sudo apt install build-essential pkg-config libclang-dev libasound2-dev nasm
@@ -60,68 +62,69 @@ cargo build --release
 ./target/release/webcam2rtsp run --headless
 ```
 
-Para a bandeja no Linux é necessário um host StatusNotifierItem (KDE, ou GNOME
-com a extensão AppIndicator). Sem ele, use `--headless` e o painel local.
+The Linux tray requires a StatusNotifierItem host (KDE, or GNOME with the
+AppIndicator extension). Without one, use `--headless` and the local dashboard.
 
-### Listar câmeras e URLs
+### List cameras and URLs
 
 ```bash
 webcam2rtsp list
 webcam2rtsp urls
 ```
 
-### Assistir
+### Watch
 
 ```bash
-ffplay -rtsp_transport tcp "rtsp://192.168.0.10:7440/SEU_TOKEN"
-ffplay -rtsp_transport tcp -tls_verify 0 "rtsps://192.168.0.10:7441/SEU_TOKEN?enableSrtp"
+ffplay -rtsp_transport tcp "rtsp://192.168.0.10:7440/YOUR_TOKEN"
+ffplay -rtsp_transport tcp -tls_verify 0 "rtsps://192.168.0.10:7441/YOUR_TOKEN?enableSrtp"
 ```
 
-VLC: *Mídia → Abrir fluxo de rede*. Para RTSPS self-signed, aceite o
-certificado. O painel local oferece o `cert.pem` para instalação.
+VLC: *Media → Open Network Stream*. For a self-signed RTSPS certificate, accept
+it in the client. The local dashboard offers `cert.pem` for installation.
 
-## Como funciona
+## How it works
 
 ```text
- USB webcam / microfone
-    │  NV12 / YUYV / MJPEG / H.264 nativo + PCM
+ USB webcam / microphone
+    │  NV12 / YUYV / MJPEG / native H.264 + PCM
     ▼
  capture thread ──► OpenH264 ──► GOP cache ──► RTP H.264
     │                                          │
-    └── controles (V4L2 / DirectShow)          ├─ RTSP  :7440 (TCP/UDP)
+    └── controls (V4L2 / DirectShow)           ├─ RTSP  :7440 (TCP/UDP)
                                                ├─ RTSPS :7441 (TLS + SRTP)
- microphone ──► PCMU 8 kHz ──► RTP áudio       └─ RTCP  (SR)
+ microphone ──► PCMU 8 kHz ──► RTP audio       └─ RTCP  (SR)
 ```
 
-- Uma thread de captura por câmera; o runtime tokio cuida de rede e do painel.
-- Cada câmera recebe um token aleatório persistido; trocar o token invalida as
-  URLs antigas.
-- O cache de GOP permite que um cliente novo comece no keyframe mais recente.
-- Reiniciar a captura mantém o mesmo stream lógico: clientes conectados
-  continuam assistindo quando a câmera volta.
-- O servidor aceita RTP por UDP ou intercalado no TCP. RTSPS usa TCP.
-- SRTP usa SDES (`a=crypto` no SDP) com uma chave nova a cada DESCRIBE e uma
-  chave distinta por trilha (vídeo e áudio não compartilham material de chave).
-- `video.codec = "auto"` tenta o H.264 nativo da câmera (passthrough) e cai para
-  o OpenH264 quando o dispositivo não oferece; `"copy"` exige o nativo e falha
-  explicitamente quando ele não existe. Access units AVCC são convertidos para
-  Annex-B automaticamente.
-- Áudio é publicado como uma faixa `m=audio` separada (`PCMU/8000`). O
-  microfone é escolhido pelo nome da câmera; `audio.device = "default"` usa a
-  entrada padrão do sistema. Áudio vem habilitado por padrão, mas só é
-  publicado quando a câmera tem um microfone correspondente.
+- One capture thread per camera; the tokio runtime handles networking and the
+  dashboard.
+- Each camera gets a random persisted token; rotating the token invalidates the
+  old URLs.
+- The GOP cache lets a new client start at the most recent keyframe.
+- Restarting capture keeps the same logical stream: connected clients keep
+  watching when the camera comes back.
+- The server accepts RTP over UDP or interleaved over TCP. RTSPS uses TCP.
+- SRTP uses SDES (`a=crypto` in the SDP) with a new key on every DESCRIBE and a
+  distinct key per track (video and audio do not share key material).
+- `video.codec = "auto"` tries the camera's native H.264 (passthrough) and falls
+  back to OpenH264 when the device does not offer it; `"copy"` requires the
+  native stream and fails explicitly when it is unavailable. AVCC access units
+  are converted to Annex-B automatically.
+- Audio is published as a separate `m=audio` track (`PCMU/8000`). The
+  microphone is matched by the camera name; `audio.device = "default"` uses the
+  system default input. Audio is enabled by default but is only published when
+  the camera has a matching microphone.
 
-## Configuração
+## Configuration
 
-Localização:
+Locations:
 
 - Windows: `%APPDATA%\webcam2rtsp\config.toml`
 - Linux: `${XDG_CONFIG_HOME:-~/.config}/webcam2rtsp/config.toml`
-- Logs: `.../webcam2rtsp/logs/` (diretório `0700` no Linux, 14 arquivos
-  diários mantidos, tokens são redigidos)
-- Certificado: `.../webcam2rtsp/tls/`
+- Logs: `.../webcam2rtsp/logs/` (`0700` directory on Linux, 14 daily files
+  kept, tokens are redacted)
+- Certificate: `.../webcam2rtsp/tls/`
 
-Exemplo:
+Example:
 
 ```toml
 version = 1
@@ -131,7 +134,7 @@ bind = "0.0.0.0"
 rtsp_port = 7440
 rtsps_port = 7441
 dashboard_port = 8787
-# advertise = "192.168.0.10" # padrão: primeiro IPv4 local
+# advertise = "192.168.0.10" # default: first local IPv4
 srtp = true
 tls = true
 
@@ -151,49 +154,52 @@ codec = "auto"
 
 [cameras."ugreen-camera-2k-ea13bb42".audio]
 enabled = true
-# device = "default" # ou parte do nome de uma entrada (ex.: "UGREEN")
+# device = "default" # or part of an input device name (e.g. "UGREEN")
 codec = "pcmu"
 bitrate_kbps = 64
 ```
 
-Ajustes são aplicados ao reiniciar o stream. O painel local permite alterar
-controles sem editar o arquivo.
+Changes are applied when the stream restarts. The local dashboard lets you
+change controls without editing the file.
 
-### Controles
+### Controls
 
-O painel lista apenas o que o driver reporta: brilho, contraste, saturação,
-matiz, nitidez, gama, balanço de branco (manual/auto), exposição (manual/auto),
-ganho, foco, zoom, pan/tilt etc. No Windows os controles vêm de
-`IAMVideoProcAmp`/`IAMCameraControl` (DirectShow); no Linux, de
-`VIDIOC_QUERY_EXT_CTRL`.
+The dashboard lists only what the driver reports: brightness, contrast,
+saturation, hue, sharpness, gamma, white balance (manual/auto), exposure
+(manual/auto), gain, focus, zoom, pan/tilt and so on.
 
-## Segurança
+On Windows the controls come from `IAMVideoProcAmp`/`IAMCameraControl`
+(DirectShow); on Linux, from `VIDIOC_QUERY_EXT_CTRL`.
 
-O token é uma **capacidade**: qualquer pessoa com a URL pode assistir. Trate a
-URL como senha.
+## Security
 
-- O painel HTTP escuta apenas em `127.0.0.1`, valida `Host`/`Origin` e não tem
-  CORS aberto.
-- `/api/state` expõe as URLs; não encaminhe a porta do painel no roteador.
-- RTSPS usa certificado self-signed gerado na primeira execução; quando o IP
-  anunciado muda, o certificado é regenerado (os SANs incluem esse IP).
-- SRTP protege o transporte de mídia, mas a chave é negociada no SDP; use
-  RTSPS para proteger a negociação.
-- Tokens ficam no `config.toml` (`0600` no Linux) e são redigidos dos logs. O
-  banner de inicialização mostra as URLs completas apenas quando o stdout é um
-  terminal; com saída redirecionada (systemd/journal) o token aparece como
-  `***` — consulte o painel local ou a bandeja.
-- Não há autenticação por usuário/senha; revogar acesso = remover a câmera ou
-  gerar um novo token.
-- Firewall: libere as portas 7440/7441 apenas para a rede local.
-- O app não tem "instância única" própria: o bind das portas impede uma segunda
-  instância de subir.
+The token is a **capability**: anyone with the URL can watch. Treat the URL as
+a password.
 
-## Empacotamento
+- The HTTP dashboard listens only on `127.0.0.1`, validates `Host`/`Origin` and
+  does not enable CORS.
+- `/api/state` exposes the URLs; do not forward the dashboard port on your
+  router.
+- RTSPS uses a self-signed certificate generated on first run; when the
+  advertised IP changes the certificate is regenerated (the SANs include that
+  IP).
+- SRTP protects the media transport, but the key is negotiated in the SDP; use
+  RTSPS to protect the negotiation.
+- Tokens live in `config.toml` (`0600` on Linux) and are redacted from the logs.
+  The startup banner shows full URLs only when stdout is a terminal; with
+  redirected output (systemd/journal) the token appears as `***` — use the local
+  dashboard or the tray instead.
+- There is no username/password authentication; revoking access means removing
+  the camera or generating a new token.
+- Firewall: allow ports 7440/7441 only from the local network.
+- The app has no single-instance mechanism of its own: the port bind prevents a
+  second instance from starting.
 
-As releases são geradas pelo pipeline ao fazer merge em `main` (`.deb`,
-`webcam2rtsp-linux-x86_64.tar.gz` e `webcam2rtsp-windows-x86_64.zip`). Os
-passos abaixo reproduzem o empacotamento localmente.
+## Packaging
+
+Releases are produced by the pipeline when `main` is updated (`.deb`,
+`webcam2rtsp-linux-x86_64.tar.gz` and `webcam2rtsp-windows-x86_64.zip`). The
+steps below reproduce the packaging locally.
 
 ### Linux (.deb)
 
@@ -205,8 +211,8 @@ systemctl --user daemon-reload
 systemctl --user enable --now webcam2rtsp
 ```
 
-A unidade systemd de usuário está em `packaging/webcam2rtsp.service`.
-Adicione seu usuário aos grupos `video` e `audio` quando necessário:
+The user systemd unit is in `packaging/webcam2rtsp.service`. Add your user to
+the `video` and `audio` groups when needed:
 
 ```bash
 sudo usermod -aG video,audio "$USER"
@@ -214,36 +220,36 @@ sudo usermod -aG video,audio "$USER"
 
 ### Windows
 
-Gere o `.exe` com `cargo build --release` e copie
-`target\release\webcam2rtsp.exe`. Para iniciar com o Windows, crie um atalho em
-`shell:startup` apontando para `webcam2rtsp.exe run --background`.
+Build the `.exe` with `cargo build --release` and copy
+`target\release\webcam2rtsp.exe`. To start it with Windows, create a shortcut in
+`shell:startup` pointing to `webcam2rtsp.exe run --background`.
 
-## Solução de problemas
+## Troubleshooting
 
-- **404 ao abrir a URL**: token errado ou câmera desplugada.
-- **Tela preta / sem frames**: verifique `webcam2rtsp list`; feche outros apps
-  que estejam usando a câmera (a captura é exclusiva).
-- **Sem áudio**: o microfone da câmera precisa aparecer em
-  `webcam2rtsp list`/painel; use `audio.device = "default"` ou parte do nome do
-  dispositivo. Áudio é PCMU 8 kHz mono.
-- **RTSPS não conecta**: o certificado é self-signed; use `-tls_verify 0` no
-  ffmpeg ou aceite o certificado no cliente.
-- **Somente 30 fps no papel, mas menos na prática**: webcams reduzem o frame
-  rate com pouca luz (exposição automática).
-- **Linux sem bandeja**: instale um host StatusNotifierItem ou use
-  `--headless` com o painel local.
-- **As URLs mostram `127.0.0.1`**: o app não conseguiu descobrir o IP da LAN.
-  Defina `server.advertise` no `config.toml` ou garanta que o serviço tenha
-  acesso a `AF_NETLINK` (a unidade systemd já inclui). Para uso apenas local,
-  defina `WEBCAM2RTSP_ALLOW_LOOPBACK_ADVERTISE=1`.
-- **Tela preta com `codec = "auto"`/`"copy"`**: a câmera aceitou H.264 nativo
-  mas não envia SPS/PPS no fluxo. Use `codec = "h264"` para forçar o encoder
-  por software.
-- **A porta já está em uso ao iniciar**: o daemon sai com erro (código != 0);
-  encerre a outra instância. `systemctl --user status webcam2rtsp` mostra o
-  motivo.
+- **404 when opening the URL**: wrong token or the camera is unplugged.
+- **Black screen / no frames**: check `webcam2rtsp list`; close other apps using
+  the camera (capture is exclusive).
+- **No audio**: the camera microphone must appear in `webcam2rtsp list`/the
+  dashboard; use `audio.device = "default"` or part of the device name. Audio is
+  PCMU 8 kHz mono.
+- **RTSPS does not connect**: the certificate is self-signed; use
+  `-tls_verify 0` in ffmpeg or accept the certificate in the client.
+- **30 fps on paper but lower in practice**: webcams reduce the frame rate in
+  low light (automatic exposure).
+- **No tray on Linux**: install a StatusNotifierItem host or use `--headless`
+  with the local dashboard.
+- **URLs show `127.0.0.1`**: the app could not discover the LAN IP. Set
+  `server.advertise` in `config.toml` or make sure the service can access
+  `AF_NETLINK` (the systemd unit already includes it). For local-only use, set
+  `WEBCAM2RTSP_ALLOW_LOOPBACK_ADVERTISE=1`.
+- **Black screen with `codec = "auto"`/`"copy"`**: the camera accepted native
+  H.264 but does not send SPS/PPS in-band. Use `codec = "h264"` to force the
+  software encoder.
+- **Port already in use on startup**: the daemon exits with an error (non-zero
+  code); stop the other instance. `systemctl --user status webcam2rtsp` shows the
+  reason.
 
-## Desenvolvimento
+## Development
 
 ```bash
 cargo fmt --all -- --check
@@ -251,21 +257,21 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 ```
 
-O desenvolvimento acontece na branch `develop`; pull requests e branches que
-não são `main` rodam a CI (fmt, clippy, testes em Linux e Windows e
-`cargo audit`). O merge para `main` dispara o pipeline de release:
+Development happens on the `develop` branch; pull requests and branches other
+than `main` run CI (fmt, clippy, tests on Linux and Windows and `cargo audit`).
+Merging into `main` triggers the release pipeline:
 
-1. fmt, clippy e testes em Linux e Windows;
-2. empacotamento (`.deb`, `.tar.gz` e `.zip`);
-3. leitura da versão em `[workspace.package].version` (em `Cargo.toml`);
-4. notas extraídas da seção `## [versão]` do `CHANGELOG.md`;
-5. criação da release `vX.Y.Z` com os artefatos e `SHA256SUMS.txt`.
+1. fmt, clippy and tests on Linux and Windows;
+2. packaging (`.deb`, `.tar.gz` and `.zip`);
+3. version read from `[workspace.package].version` (in `Cargo.toml`);
+4. release notes extracted from the `## [version]` section of `CHANGELOG.md`;
+5. creation of the `vX.Y.Z` release with the artifacts and `SHA256SUMS.txt`.
 
-Se a tag já existir, a release não é recriada. Para publicar uma versão nova,
-atualize a versão e o `CHANGELOG.md`, faça merge de `develop` em `main` e o
-pipeline cuida do resto.
+If the tag already exists the release is not recreated. To publish a new
+version, update the version and `CHANGELOG.md`, merge `develop` into `main`, and
+the pipeline does the rest.
 
-## Licença
+## License
 
-MIT OR Apache-2.0 — veja `LICENSE` e `LICENSE-APACHE`. O OpenH264 é
-distribuído sob BSD-2-Clause pela Cisco.
+MIT OR Apache-2.0 — see `LICENSE` and `LICENSE-APACHE`. OpenH264 is distributed
+under BSD-2-Clause by Cisco.

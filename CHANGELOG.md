@@ -9,6 +9,7 @@
 - **CI for pull requests and non-main branches**: formatting, clippy with `-D warnings`, tests on both platforms and `cargo audit`
 - **Diagnostics**: `cert` honours `--config`; the startup banner redacts capability tokens when stdout is not a terminal; daily logs keep 14 files
 - **Tests**: property tests for the RTSP parser and the H.264 splitter, a platform-independent fake `VideoSource` exercising the capture pipeline, and a UDP SETUP end-to-end test
+- **Localized documentation**: English README as the default, with `README.pt-BR.md` and `README.es.md`, a language switcher, and all three files shipped in the `.deb`, Linux tarball and Windows zip
 
 ### Fixed
 - **Stack overflow in the Annex-B splitter**: an access unit made of empty NAL units (about 900 KB of start codes) recursed once per unit and aborted the whole process. The iterator is now a loop and a regression test covers it

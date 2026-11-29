@@ -50,6 +50,8 @@ assets = [
     ["target/release/webcam2rtsp", "usr/bin/", "755"],
     ["../../packaging/webcam2rtsp.service", "usr/lib/systemd/user/", "644"],
     ["../../README.md", "usr/share/doc/webcam2rtsp/README.md", "644"],
+    ["../../README.pt-BR.md", "usr/share/doc/webcam2rtsp/README.pt-BR.md", "644"],
+    ["../../README.es.md", "usr/share/doc/webcam2rtsp/README.es.md", "644"],
     ["../../LICENSE", "usr/share/doc/webcam2rtsp/", "644"],
     ["../../LICENSE-APACHE", "usr/share/doc/webcam2rtsp/", "644"],
 ]
