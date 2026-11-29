@@ -1,0 +1,12 @@
+/target
+/dist
+*.pdb
+*.ilk
+*.h264
+*.mp4
+*.log
+.DS_Store
+.testdata*/
+*.raw
+*.wav
+*.mkv

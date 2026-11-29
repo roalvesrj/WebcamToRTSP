@@ -1,0 +1,35 @@
+[Unit]
+Description=WebcamToRTSP camera streaming daemon
+Documentation=https://github.com/roalvesrj/WebcamToRTSP
+After=network-online.target graphical-session.target pipewire.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/webcam2rtsp run --headless
+Restart=on-failure
+RestartSec=3
+Environment=RUST_LOG=info
+# Secrets (capability tokens and the TLS key) are written by the daemon.
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=-%h/.config/webcam2rtsp
+# AF_NETLINK is required by address discovery (local-ip-address uses netlink);
+# without it the daemon would advertise 127.0.0.1 and refuse to start.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=default.target
