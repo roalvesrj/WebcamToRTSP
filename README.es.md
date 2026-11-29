@@ -6,7 +6,7 @@ Convierte cualquier cámara web USB en un feed **RTSP/RTSPS** protegido por
 token:
 
 ```text
-rtsps://192.168.0.10:7441/hyL3UvKLhYoJeNSv?enableSrtp
+rtsps://192.0.2.10:7441/TU_TOKEN?enableSrtp
 ```
 
 No hay usuario ni contraseña: el token de la URL es la credencial. La aplicación
@@ -39,31 +39,46 @@ cualquier cliente RTSP entiende.
 > solo cuando el dispositivo publica realmente ese control (habitual en V4L2;
 > raro en DirectShow de Windows).
 
-## Inicio rápido
+## Instalación
+
+Descarga el release más reciente desde
+[GitHub Releases](https://github.com/roalvesrj/WebcamToRTSP/releases/latest).
+Los `.exe`/`.zip`, el `.deb` y el tar.gz de Linux los genera el pipeline de CI
+en cada merge a `main`; compilar desde el código solo es necesario para
+desarrollo.
 
 ### Windows
 
-```powershell
-cargo build --release
-.\target\release\webcam2rtsp.exe run
-```
+1. Descarga `webcam2rtsp-windows-x86_64.zip` y extráelo.
+2. Ejecuta `webcam2rtsp.exe run`.
 
 El icono aparece en la bandeja; el menú muestra la URL de cada cámara y permite
 copiarla. `--headless` se ejecuta sin bandeja y `--no-dashboard` desactiva el
 panel local.
 
+Para iniciarlo con Windows, crea un acceso directo en `shell:startup` apuntando
+a `webcam2rtsp.exe run --background`.
+
 ### Linux (Ubuntu/Debian)
 
-Dependencias de compilación:
+Instala el paquete Debian:
 
 ```bash
-sudo apt install build-essential pkg-config libclang-dev libasound2-dev nasm
-cargo build --release
-./target/release/webcam2rtsp run --headless
+sudo dpkg -i webcam2rtsp_*.deb
+systemctl --user daemon-reload
+systemctl --user enable --now webcam2rtsp
+```
+
+O extrae `webcam2rtsp-linux-x86_64.tar.gz` y ejecuta el binario:
+
+```bash
+./webcam2rtsp run --headless
 ```
 
 La bandeja de Linux requiere un host StatusNotifierItem (KDE, o GNOME con la
 extensión AppIndicator). Sin él, usa `--headless` y el panel local.
+
+## Uso
 
 ### Listar cámaras y URLs
 
@@ -75,8 +90,8 @@ webcam2rtsp urls
 ### Ver
 
 ```bash
-ffplay -rtsp_transport tcp "rtsp://192.168.0.10:7440/TU_TOKEN"
-ffplay -rtsp_transport tcp -tls_verify 0 "rtsps://192.168.0.10:7441/TU_TOKEN?enableSrtp"
+ffplay -rtsp_transport tcp "rtsp://192.0.2.10:7440/TU_TOKEN"
+ffplay -rtsp_transport tcp -tls_verify 0 "rtsps://192.0.2.10:7441/TU_TOKEN?enableSrtp"
 ```
 
 VLC: *Medios → Abrir transmisión de red*. Para RTSPS con certificado
@@ -136,17 +151,17 @@ bind = "0.0.0.0"
 rtsp_port = 7440
 rtsps_port = 7441
 dashboard_port = 8787
-# advertise = "192.168.0.10" # predeterminado: primera IPv4 local
+# advertise = "192.0.2.10" # predeterminado: primera IPv4 local
 srtp = true
 tls = true
 
-[cameras."ugreen-camera-2k-ea13bb42"]
-name = "UGREEN Camera 2K"
-identity = "\\\\?\\usb#vid_0c45&pid_636f&mi_00#..."
+[cameras."example-camera-0123456789abcdef"]
+name = "USB Camera"
+identity = "replace-with-device-identity"
 enabled = true
-token = "AVAO6nv7MVztoDJy"
+token = "ExampleToken1234"
 
-[cameras."ugreen-camera-2k-ea13bb42".video]
+[cameras."example-camera-0123456789abcdef".video]
 width = 1280
 height = 720
 fps = 30
@@ -154,9 +169,9 @@ bitrate_kbps = 2500
 gop_seconds = 2
 codec = "auto"
 
-[cameras."ugreen-camera-2k-ea13bb42".audio]
+[cameras."example-camera-0123456789abcdef".audio]
 enabled = true
-# device = "default" # o parte del nombre de una entrada (p. ej. "UGREEN")
+# device = "default" # o parte del nombre de una entrada (p. ej. "USB Camera")
 codec = "pcmu"
 bitrate_kbps = 64
 ```
@@ -198,8 +213,9 @@ URL como una contraseña.
 ## Empaquetado
 
 Las releases las genera el pipeline al actualizar `main` (`.deb`,
-`webcam2rtsp-linux-x86_64.tar.gz` y `webcam2rtsp-windows-x86_64.zip`). Los pasos
-siguientes reproducen el empaquetado localmente.
+`webcam2rtsp-linux-x86_64.tar.gz` y `webcam2rtsp-windows-x86_64.zip`). Los
+usuarios finales deben descargar esos artefactos desde GitHub Releases; los
+pasos siguientes reproducen el empaquetado localmente para mantenedores.
 
 ### Linux (.deb)
 
@@ -218,11 +234,11 @@ usuario a los grupos `video` y `audio` cuando sea necesario:
 sudo usermod -aG video,audio "$USER"
 ```
 
-### Windows
+### Windows (.zip)
 
-Crea el `.exe` con `cargo build --release` y copia
-`target\release\webcam2rtsp.exe`. Para iniciarlo con Windows, crea un acceso
-directo en `shell:startup` apuntando a `webcam2rtsp.exe run --background`.
+Para reproducir el paquete localmente, compila con `cargo build --release` y
+comprime `target\release\webcam2rtsp.exe` junto con la documentación y las
+licencias.
 
 ## Solución de problemas
 
@@ -249,6 +265,31 @@ directo en `shell:startup` apuntando a `webcam2rtsp.exe run --background`.
   detén la otra instancia. `systemctl --user status webcam2rtsp` muestra el
   motivo.
 
+## Compilar desde el código
+
+Solo es necesario para desarrollo; los artefactos de release los genera el
+pipeline.
+
+Dependencias de compilación en Debian/Ubuntu:
+
+```bash
+sudo apt install build-essential pkg-config libclang-dev libasound2-dev nasm
+```
+
+Compilar y ejecutar:
+
+```bash
+cargo build --release
+./target/release/webcam2rtsp run --headless
+```
+
+En Windows:
+
+```powershell
+cargo build --release
+.\target\release\webcam2rtsp.exe run
+```
+
 ## Desarrollo
 
 ```bash
@@ -274,4 +315,4 @@ y el pipeline se encarga del resto.
 ## Licencia
 
 MIT OR Apache-2.0 — consulta `LICENSE` y `LICENSE-APACHE`. OpenH264 se
-distribuye bajo BSD-2-Clause por Cisco.
+distribuye bajo BSD-2-Clause.

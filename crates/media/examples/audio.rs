@@ -1,7 +1,7 @@
 //! Diagnostic tool: record 3 seconds of the camera microphone as µ-law.
 //!
 //! ```text
-//! cargo run -p webcam2rtsp-media --example audio -- out.raw "UGREEN Camera 2K"
+//! cargo run -p webcam2rtsp-media --example audio -- out.raw "USB Camera"
 //! ffplay -f mulaw -ar 8000 -ac 1 out.raw
 //! ```
 

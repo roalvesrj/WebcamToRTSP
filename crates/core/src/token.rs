@@ -167,21 +167,21 @@ mod tests {
 
     #[test]
     fn parse_accepts_alphanumeric() {
-        assert!(StreamToken::parse("hyL3UvKLhYoJeNSv").is_ok());
+        assert!(StreamToken::parse("ExampleToken1234").is_ok());
     }
 
     #[test]
     fn verify_accepts_only_the_exact_token() {
-        let token = StreamToken::parse("hyL3UvKLhYoJeNSv").expect("valid");
-        assert!(token.verify("hyL3UvKLhYoJeNSv"));
+        let token = StreamToken::parse("ExampleToken1234").expect("valid");
+        assert!(token.verify("ExampleToken1234"));
         assert!(!token.verify("hyL3UvKLhYoJeNSW"));
         assert!(!token.verify("hyL3UvKLhYoJeNS"));
     }
 
     #[test]
     fn debug_does_not_leak_the_token() {
-        let token = StreamToken::parse("hyL3UvKLhYoJeNSv").expect("valid");
-        assert!(!format!("{token:?}").contains("hyL3UvKLhYoJeNSv"));
+        let token = StreamToken::parse("ExampleToken1234").expect("valid");
+        assert!(!format!("{token:?}").contains("ExampleToken1234"));
     }
 
     #[test]
@@ -192,10 +192,10 @@ mod tests {
         }
 
         let holder = Holder {
-            token: StreamToken::parse("hyL3UvKLhYoJeNSv").expect("valid"),
+            token: StreamToken::parse("ExampleToken1234").expect("valid"),
         };
         let encoded = toml::to_string(&holder).expect("serialize");
         let decoded: Holder = toml::from_str(&encoded).expect("deserialize");
-        assert!(decoded.token.verify("hyL3UvKLhYoJeNSv"));
+        assert!(decoded.token.verify("ExampleToken1234"));
     }
 }

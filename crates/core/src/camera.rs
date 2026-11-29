@@ -36,7 +36,7 @@ impl Backend {
 /// back to the backend when opening the device.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CameraDescriptor {
-    /// Stable, URL- and TOML-friendly identifier, e.g. `ugreen-camera-2k-1a2b3c4d5e6f7a8b`.
+    /// Stable, URL- and TOML-friendly identifier, e.g. `usb-camera-0123456789abcdef`.
     pub id: String,
     /// Friendly name reported by the device.
     pub name: String,
@@ -104,12 +104,12 @@ mod tests {
 
     #[test]
     fn id_is_readable_and_stable() {
-        let id = stable_id("UGREEN Camera 2K", r"\\?\usb#vid_1bcf&pid_2c99#123");
-        assert!(id.starts_with("ugreen-camera-2k-"));
-        assert_eq!(id.len(), "ugreen-camera-2k-".len() + 16);
+        let id = stable_id("USB Camera", r"\\?\usb#vid_0000&pid_0000#000");
+        assert!(id.starts_with("usb-camera-"));
+        assert_eq!(id.len(), "usb-camera-".len() + 16);
         assert_eq!(
             id,
-            stable_id("UGREEN Camera 2K", r"\\?\usb#vid_1bcf&pid_2c99#123")
+            stable_id("USB Camera", r"\\?\usb#vid_0000&pid_0000#000")
         );
     }
 

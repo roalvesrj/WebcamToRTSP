@@ -154,7 +154,7 @@ fn p_frame(pts_micros: u64) -> EncodedFrame {
 
 #[tokio::test]
 async fn handshake_and_receive_interleaved_rtp() {
-    const TOKEN: &str = "hyL3UvKLhYoJeNSv";
+    const TOKEN: &str = "ExampleToken1234";
 
     let config = ServerConfig::new(std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST), 0);
     let server = std::sync::Arc::new(Server::bind(config).await.expect("bind"));

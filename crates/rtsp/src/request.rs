@@ -318,7 +318,7 @@ mod tests {
     #[tokio::test]
     async fn parses_describe_with_headers() {
         let request = parse(
-            b"DESCRIBE rtsp://192.168.0.2:7440/token123 RTSP/1.0\r\n\
+            b"DESCRIBE rtsp://192.0.2.2:7440/token123 RTSP/1.0\r\n\
               CSeq: 2\r\n\
               User-Agent: VLC/3.0\r\n\
               \r\n",
@@ -326,7 +326,7 @@ mod tests {
         .await
         .expect("request");
         assert_eq!(request.method, "DESCRIBE");
-        assert_eq!(request.uri, "rtsp://192.168.0.2:7440/token123");
+        assert_eq!(request.uri, "rtsp://192.0.2.2:7440/token123");
         assert_eq!(request.cseq(), Some(2));
         assert_eq!(request.header("user-agent"), Some("VLC/3.0"));
     }

@@ -65,9 +65,9 @@ mod tests {
 
     #[test]
     fn builds_token_path_rtsps_url() {
-        let token = StreamToken::parse("hyL3UvKLhYoJeNSv").expect("valid");
+        let token = StreamToken::parse("ExampleToken1234").expect("valid");
         let urls = endpoints(
-            IpAddr::V4(Ipv4Addr::new(192, 168, 0, 1)),
+            IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1)),
             7440,
             7441,
             &token,
@@ -75,34 +75,34 @@ mod tests {
         );
         assert_eq!(
             urls.rtsps,
-            "rtsps://192.168.0.1:7441/hyL3UvKLhYoJeNSv?enableSrtp"
+            "rtsps://192.0.2.1:7441/ExampleToken1234?enableSrtp"
         );
-        assert_eq!(urls.rtsp, "rtsp://192.168.0.1:7440/hyL3UvKLhYoJeNSv");
+        assert_eq!(urls.rtsp, "rtsp://192.0.2.1:7440/ExampleToken1234");
     }
 
     #[test]
     fn omits_srtp_hint_when_disabled() {
-        let token = StreamToken::parse("hyL3UvKLhYoJeNSv").expect("valid");
+        let token = StreamToken::parse("ExampleToken1234").expect("valid");
         let urls = endpoints(IpAddr::V4(Ipv4Addr::LOCALHOST), 7440, 7441, &token, false);
-        assert_eq!(urls.rtsps, "rtsps://127.0.0.1:7441/hyL3UvKLhYoJeNSv");
+        assert_eq!(urls.rtsps, "rtsps://127.0.0.1:7441/ExampleToken1234");
     }
 
     #[test]
     fn brackets_ipv6_hosts() {
-        let token = StreamToken::parse("hyL3UvKLhYoJeNSv").expect("valid");
+        let token = StreamToken::parse("ExampleToken1234").expect("valid");
         let urls = endpoints(IpAddr::V6(Ipv6Addr::LOCALHOST), 7440, 7441, &token, true);
-        assert_eq!(urls.rtsp, "rtsp://[::1]:7440/hyL3UvKLhYoJeNSv");
+        assert_eq!(urls.rtsp, "rtsp://[::1]:7440/ExampleToken1234");
     }
 
     #[test]
     fn extracts_token_from_describe_url() {
         assert_eq!(
-            token_from_path("rtsp://10.0.0.2:7440/hyL3UvKLhYoJeNSv?enableSrtp"),
-            Some("hyL3UvKLhYoJeNSv")
+            token_from_path("rtsp://192.0.2.2:7440/ExampleToken1234?enableSrtp"),
+            Some("ExampleToken1234")
         );
         assert_eq!(
-            token_from_path("/hyL3UvKLhYoJeNSv/"),
-            Some("hyL3UvKLhYoJeNSv")
+            token_from_path("/ExampleToken1234/"),
+            Some("ExampleToken1234")
         );
         assert_eq!(token_from_path("/"), None);
     }

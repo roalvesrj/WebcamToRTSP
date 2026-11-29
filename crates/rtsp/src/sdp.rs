@@ -88,7 +88,7 @@ mod tests {
 
     fn spec() -> StreamSpec {
         StreamSpec {
-            token: StreamToken::parse("hyL3UvKLhYoJeNSv").expect("token"),
+            token: StreamToken::parse("ExampleToken1234").expect("token"),
             name: "Camera\r\nInjected".to_owned(),
             video: VideoTrackInfo {
                 payload_type: H264_PAYLOAD_TYPE,
@@ -104,7 +104,7 @@ mod tests {
 
     #[test]
     fn sdp_contains_h264_parameters() {
-        let sdp = build(&spec(), 42, "192.168.0.10", None, None);
+        let sdp = build(&spec(), 42, "192.0.2.10", None, None);
         assert!(sdp.contains("m=video 0 RTP/AVP 96\r\n"));
         assert!(sdp.contains("a=rtpmap:96 H264/90000\r\n"));
         assert!(sdp.contains("packetization-mode=1"));
