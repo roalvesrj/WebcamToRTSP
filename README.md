@@ -295,9 +295,9 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 ```
 
-Development happens on the `develop` branch; pull requests and branches other
-than `main` run CI (fmt, clippy, tests on Linux and Windows and `cargo audit`).
-Merging into `main` triggers the release pipeline:
+Every push (on any branch) and every pull request runs CI (fmt, clippy, tests
+on Linux and Windows and `cargo audit`). Merging into `main` triggers the
+release pipeline:
 
 1. fmt, clippy and tests on Linux and Windows;
 2. packaging (`.deb`, `.tar.gz` and `.zip`);

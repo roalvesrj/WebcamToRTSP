@@ -298,9 +298,9 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 ```
 
-El desarrollo ocurre en la rama `develop`; las pull requests y las ramas
-distintas de `main` ejecutan la CI (fmt, clippy, pruebas en Linux y Windows y
-`cargo audit`). El merge a `main` dispara el pipeline de release:
+Cada push (en cualquier rama) y cada pull request ejecutan la CI (fmt, clippy,
+pruebas en Linux y Windows y `cargo audit`). El merge a `main` dispara el
+pipeline de release:
 
 1. fmt, clippy y pruebas en Linux y Windows;
 2. empaquetado (`.deb`, `.tar.gz` y `.zip`);
