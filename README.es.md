@@ -3,7 +3,7 @@
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · **Español**
 
 Convierte cualquier cámara web USB en un feed **RTSP/RTSPS** protegido por
-token, al estilo de UniFi Protect:
+token:
 
 ```text
 rtsps://192.168.0.10:7441/hyL3UvKLhYoJeNSv?enableSrtp

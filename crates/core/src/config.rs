@@ -29,7 +29,7 @@ pub const CONFIG_VERSION: u32 = 1;
 
 /// Default plain RTSP port.
 pub const DEFAULT_RTSP_PORT: u16 = 7440;
-/// Default RTSPS port, matching the UniFi Protect convention.
+/// Default RTSPS port.
 pub const DEFAULT_RTSPS_PORT: u16 = 7441;
 /// Default loopback dashboard port.
 pub const DEFAULT_DASHBOARD_PORT: u16 = 8787;

@@ -3,7 +3,7 @@
 [English](README.md) · **Português (Brasil)** · [Español](README.es.md)
 
 Transforme qualquer webcam USB em um feed **RTSP/RTSPS** com URL protegida por
-token, no estilo do UniFi Protect:
+token:
 
 ```text
 rtsps://192.168.0.10:7441/hyL3UvKLhYoJeNSv?enableSrtp

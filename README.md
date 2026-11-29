@@ -2,8 +2,7 @@
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
 
-Turn any USB webcam into a **token-protected RTSP/RTSPS** feed, in the style of
-UniFi Protect:
+Turn any USB webcam into a **token-protected RTSP/RTSPS** feed:
 
 ```text
 rtsps://192.168.0.10:7441/hyL3UvKLhYoJeNSv?enableSrtp

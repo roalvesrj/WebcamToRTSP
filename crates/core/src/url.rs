@@ -15,9 +15,9 @@ pub struct StreamEndpoints {
 
 /// Builds both public URLs for a camera.
 ///
-/// The URL shape follows the UniFi Protect convention: the capability token is
-/// the path, and no username or password is requested. When `srtp` is enabled
-/// the RTSPS URL carries the `enableSrtp` hint understood by Protect clients.
+/// The capability token is the path and no username or password is requested.
+/// When `srtp` is enabled the RTSPS URL carries the `enableSrtp` hint that
+/// clients use to request SRTP.
 #[must_use]
 pub fn endpoints(
     host: IpAddr,
@@ -64,7 +64,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn builds_unifi_style_rtsps_url() {
+    fn builds_token_path_rtsps_url() {
         let token = StreamToken::parse("hyL3UvKLhYoJeNSv").expect("valid");
         let urls = endpoints(
             IpAddr::V4(Ipv4Addr::new(192, 168, 0, 1)),
